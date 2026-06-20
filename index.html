@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Dad's 70th — Stowe Stay Comparison</title>
+<style>
+  :root{
+    --evergreen:#0f4d3a; --evergreen-2:#1b6b50; --cranberry:#9e2b25; --cranberry-2:#c0392b;
+    --gold:#c9a14a; --gold-2:#e4c878; --cream:#fbf7ef; --snow:#ffffff;
+    --ink:#22302b; --ink-soft:#5a6b63; --line:#e4ddcf;
+    --good:#1f7a4d; --warn:#c98a16; --bad:#b23b3b;
+    --shadow:0 6px 22px rgba(15,77,58,.12); --shadow-sm:0 2px 8px rgba(15,77,58,.10);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:
+      radial-gradient(1200px 500px at 50% -200px, #15613f 0%, #0f4d3a 45%, #0c3e2f 100%);
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--cranberry-2)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 60px}
+
+  /* ---------- snowfall ---------- */
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-5vh;color:#fff;opacity:.85;animation:fall linear infinite;will-change:transform}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.flake{display:none}}
+
+  /* ---------- header ---------- */
+  header.hero{position:relative;z-index:1;text-align:center;color:var(--cream);padding:34px 12px 10px}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:var(--gold-2);font-weight:700}
+  header.hero h1{font-size:clamp(1.8rem,4.4vw,2.9rem);margin:.25em 0 .15em;line-height:1.1}
+  header.hero h1 .cake{font-size:.9em}
+  .subhead{color:#dff0e6;font-size:clamp(.95rem,2.2vw,1.12rem);font-weight:500}
+  .secret{display:inline-block;margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(228,200,120,.45);
+    color:var(--gold-2);padding:6px 14px;border-radius:999px;font-size:.84rem;font-weight:600}
+  .trip-meta{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .trip-meta span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+    padding:6px 12px;border-radius:999px;font-size:.85rem;color:#eaf6ee}
+
+  /* ---------- panels ---------- */
+  .panel{position:relative;z-index:1;background:var(--cream);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 20px;margin-top:18px;border:1px solid var(--line)}
+  .panel h2{margin:0 0 14px;font-size:1.02rem;color:var(--evergreen);display:flex;align-items:center;gap:8px}
+  .panel h2 small{font-weight:500;color:var(--ink-soft);font-size:.8rem}
+
+  /* weights */
+  .weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 24px}
+  .wrow label{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;margin-bottom:6px}
+  .wrow label .val{color:var(--cranberry-2);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--evergreen-2);cursor:pointer}
+  .wfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px}
+  .wfoot .note{font-size:.8rem;color:var(--ink-soft)}
+  button.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--evergreen);
+    padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s}
+  button.btn:hover{background:var(--evergreen);color:#fff;border-color:var(--evergreen)}
+
+  /* filters/sort */
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:.78rem;font-weight:600;color:var(--ink-soft)}
+  select,.field input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .controls .spacer{flex:1}
+  .count{font-size:.85rem;color:var(--ink-soft);align-self:center}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.82rem;color:var(--ink-soft)}
+  .legend .item{display:flex;align-items:center;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.76rem;font-weight:600;line-height:1}
+  .chip.gas{background:#e3f3e9;color:var(--good);border:1px solid #b9e0c9}
+  .chip.wood{background:#fff0db;color:#a9702a;border:1px solid #f0d6ad}
+  .chip.multiple{background:#eef4ff;color:#3a5a9e;border:1px solid #cdddf7}
+  .chip.jotul{background:#fcefd6;color:var(--warn);border:1px solid #f3dca6}
+  .chip.none{background:#fbe3e3;color:var(--bad);border:1px solid #f1c2c2}
+  .chip.fireinfo{background:#eef3ef;color:#3d5a4c;border:1px solid #d6e3da}
+  .ribbon{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700}
+  .ribbon.fav{background:linear-gradient(90deg,#f6e6b8,#e4c878);color:#7a5a12;border:1px solid #d9b85f}
+  .ribbon.best{background:linear-gradient(90deg,#1b6b50,#0f4d3a);color:#fff;border:1px solid #0c3e2f}
+
+  /* grid + cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:18px;position:relative;z-index:1}
+  .card{background:var(--snow);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);
+    overflow:hidden;display:flex;flex-direction:column;transition:.18s;position:relative}
+  .card.is-fav-pick{outline:2px solid var(--gold);outline-offset:-2px}
+  .card.is-loved{outline:2px solid var(--cranberry-2);outline-offset:-2px}
+  #lovedOnly[aria-pressed="true"]{background:var(--cranberry);color:#fff;border-color:var(--cranberry)}
+  .section-head{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:8px 2px 0;color:var(--cream)}
+  .section-head .badge{font-weight:700;font-size:.95rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:5px 14px;border-radius:999px;white-space:nowrap}
+  .section-head .line{flex:1;height:1px;background:rgba(255,255,255,.22)}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(15,77,58,.18)}
+  .photo{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#dfeee6,#cfe3d7);overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#6f8a7d;gap:6px;text-align:center;padding:10px}
+  .photo .placeholder .big{font-size:2rem}
+  .photo .placeholder small{font-size:.74rem;opacity:.85}
+  .photo .badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+  .photo .rank{position:absolute;top:10px;right:10px;background:rgba(15,77,58,.92);color:#fff;font-weight:700;
+    font-size:.8rem;padding:5px 10px;border-radius:999px;z-index:2}
+  .excl-overlay{position:absolute;inset:0;z-index:1;background:rgba(70,78,74,.62);
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:14px}
+  .excl-overlay span{color:#fff;font-weight:800;font-size:1.05rem;line-height:1.3;
+    text-shadow:0 1px 5px rgba(0,0,0,.55)}
+  .card.is-excluded{opacity:.96}
+  .card.is-excluded .photo img{filter:grayscale(.65)}
+  .card.is-excluded .fitbar > i{background:#b3bdb8}
+  .card.is-excluded .fit .num{color:var(--ink-soft)}
+  .thumbs{display:flex;gap:6px;padding:8px 14px 0}
+  .thumbs img{width:46px;height:36px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer}
+
+  .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .card h3{margin:0;font-size:1.12rem;color:var(--evergreen);line-height:1.2}
+  .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .price .total{font-size:1.3rem;font-weight:800;color:var(--cranberry)}
+  .price .night{font-size:.82rem;color:var(--ink-soft)}
+  .price .approx{font-size:.7rem;color:var(--ink-soft);font-style:italic}
+
+  .fit{display:flex;align-items:center;gap:10px}
+  .fitbar{flex:1;height:10px;background:#eee7d8;border-radius:999px;overflow:hidden}
+  .fitbar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--evergreen-2),var(--gold))}
+  .fit .num{font-weight:800;color:var(--evergreen);font-variant-numeric:tabular-nums;font-size:.95rem;min-width:32px;text-align:right}
+  .fit .lbl{font-size:.72rem;color:var(--ink-soft)}
+
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:.85rem}
+  .specs .s{display:flex;gap:6px;align-items:flex-start}
+  .specs .s .k{color:var(--ink-soft);min-width:54px}
+  .beds{font-size:.84rem;line-height:1.5}
+  .beds .warnote{color:var(--warn);font-size:.78rem}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .proscons{font-size:.83rem;line-height:1.55}
+  .proscons .p{color:#2c6b48}
+  .proscons .c{color:var(--bad)}
+  .proscons ul{margin:4px 0 0;padding-left:18px}
+
+  .scorebreak{font-size:.74rem;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:4px 10px;border-top:1px dashed var(--line);padding-top:8px}
+  .scorebreak b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .card .actions{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
+  .star{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink-soft)}
+  .star.on{background:#fff6df;border-color:var(--gold);color:#8a6a16}
+  .cmp{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .view{margin-left:auto;text-decoration:none;font-weight:700;font-size:.85rem;background:var(--cranberry);color:#fff;padding:8px 12px;border-radius:10px}
+  .view:hover{background:var(--cranberry-2)}
+  textarea.note{width:100%;min-height:38px;resize:vertical;font:inherit;font-size:.84rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fffdf8}
+
+  /* compare drawer */
+  #cmpbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--evergreen);color:#fff;
+    box-shadow:0 -6px 24px rgba(0,0,0,.25);transform:translateY(110%);transition:.25s;padding:10px 16px}
+  #cmpbar.show{transform:translateY(0)}
+  #cmpbar .inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  #cmpbar .names{font-size:.9rem}
+  #cmpbar .names b{color:var(--gold-2)}
+  #cmpbar button{margin-left:auto}
+  #cmpbar .btn{background:var(--gold);border-color:var(--gold);color:#3a2c08}
+  #cmpbar .btn:hover{background:var(--gold-2);color:#3a2c08}
+  #cmpbar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+
+  .modal{position:fixed;inset:0;z-index:40;background:rgba(10,40,30,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 14px;overflow:auto}
+  .modal.show{display:flex}
+  .modal .sheet{background:var(--cream);border-radius:var(--radius);max-width:980px;width:100%;box-shadow:var(--shadow);overflow:hidden}
+  .modal .sheet header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--evergreen);color:#fff}
+  .modal .sheet header h2{margin:0;font-size:1.1rem}
+  .modal .sheet .x{cursor:pointer;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:1.1rem;width:34px;height:34px;border-radius:8px}
+  .ctable{width:100%;border-collapse:collapse;font-size:.88rem}
+  .ctable th,.ctable td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .ctable thead th{background:#f1ebdb;color:var(--evergreen);position:sticky;top:0}
+  .ctable tbody th{color:var(--ink-soft);font-weight:600;white-space:nowrap;width:150px}
+  .ctable td.win{background:#e9f5ee;font-weight:700;color:var(--good)}
+  .ctable td .mini{font-size:.74rem;color:var(--ink-soft);font-weight:400}
+
+  footer{position:relative;z-index:1;text-align:center;color:#cfe3d7;font-size:.8rem;margin-top:30px;padding:10px}
+
+  @media (max-width:560px){
+    .specs{grid-template-columns:1fr}
+    .ctable tbody th{width:auto}
+  }
+
+  /* print */
+  @media print{
+    body{background:#fff}
+    #snow,#cmpbar,.panel.controlspanel,.weights,.wfoot,.actions,.thumbs,.modal{display:none !important}
+    .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+    header.hero{color:#0f4d3a}
+    .subhead,.trip-meta span{color:#333}
+  }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="kicker">A Surprise Family Getaway</div>
+  <h1>Dad's <span class="cake">70th</span> in Stowe, Vermont <span aria-hidden="true">🎄</span></h1>
+  <div class="subhead">Comparing our <span id="propCount"></span> finalist rentals — let's pick the perfect one together.</div>
+  <div class="secret">🤫 Shhh… it's a surprise</div>
+  <div class="trip-meta">
+    <span>📅 Dec 16 – 20, 2026</span>
+    <span>🌙 4 nights</span>
+    <span>👨‍👩‍👧‍👦 6 of us</span>
+    <span>⛷️ Stowe Mountain</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="panel controlspanel">
+    <h2>🎚️ What matters most? <small>Drag the sliders — rankings update live</small></h2>
+    <div class="weights" id="weights"></div>
+    <div class="wfoot">
+      <span class="note">Tip: drag any slider to re-rank — <b>Sleeping for 6</b> is weighted highest by default. (Fireplace type is shown on each card for reference, but isn't scored.)</span>
+      <button class="btn" id="resetWeights">↺ Reset to our defaults</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div class="field">
+        <label for="sortBy">Sort by</label>
+        <select id="sortBy">
+          <option value="score">🏆 Favorites first, then best fit</option>
+          <option value="priceLow">💲 Price: low → high</option>
+          <option value="priceHigh">💲 Price: high → low</option>
+          <option value="driveLow">⛷️ Closest to resort</option>
+          <option value="villageLow">🏘️ Closest to village</option>
+          <option value="bedsHigh">🛏️ Most real beds</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fFire">Fireplace</label>
+        <select id="fFire">
+          <option value="">Any</option>
+          <option value="gas">Gas</option>
+          <option value="wood">Real wood-burning</option>
+          <option value="multiple">Multiple / unspecified</option>
+          <option value="jotul">Jøtul stove</option>
+          <option value="none">None</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fBeds">Min. real beds</label>
+        <select id="fBeds">
+          <option value="0">Any</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="5">5+</option>
+          <option value="6">6+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fPrice">Max total ($)</label>
+        <select id="fPrice">
+          <option value="99999">Any</option>
+          <option value="2500">≤ $2,500</option>
+          <option value="3000">≤ $3,000</option>
+          <option value="3500">≤ $3,500</option>
+          <option value="4000">≤ $4,000</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fDrive">Max to resort (min)</label>
+        <select id="fDrive">
+          <option value="99">Any</option>
+          <option value="7">≤ 7</option>
+          <option value="9">≤ 9</option>
+          <option value="10">≤ 10</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fVillage">Max to village (min)</label>
+        <select id="fVillage">
+          <option value="99">Any</option>
+          <option value="0">🚶 Walkable</option>
+          <option value="5">≤ 5</option>
+          <option value="7">≤ 7</option>
+          <option value="9">≤ 9</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="lovedOnly">Family picks</label>
+        <button class="btn" id="lovedOnly" aria-pressed="false">❤️ Loved only</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="count" id="count"></div>
+    </div>
+    <div style="margin-top:14px" class="legend">
+      <span class="item"><span class="ribbon best">🏆 Best Fit</span> top score right now</span>
+      <span class="item"><span class="ribbon fav">⭐ Name's Fav</span> a family member's personal top pick (Cat's, Matt's)</span>
+      <span class="item"><span class="chip fireinfo">🔥 Fireplace</span> type (gas, Jøtul stove, wood-burning, none) is shown for reference only — <b>not weighted in the score</b></span>
+    </div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Made with 🎁 for Dad's big 7-0. Stars &amp; notes save in your browser only.</footer>
+</div>
+
+<!-- compare bar -->
+<div id="cmpbar">
+  <div class="inner">
+    <div class="names">Comparing: <span id="cmpNames"><b>none yet</b></span> <span style="opacity:.7">(pick 2–3)</span></div>
+    <button class="btn" id="openCompare">View side-by-side →</button>
+    <button class="btn ghost" id="clearCompare">Clear</button>
+  </div>
+</div>
+
+<!-- compare modal -->
+<div class="modal" id="cmpModal">
+  <div class="sheet">
+    <header>
+      <h2>🔍 Side-by-side comparison</h2>
+      <button class="x" id="closeCompare" aria-label="Close">✕</button>
+    </header>
+    <div style="overflow:auto"><table class="ctable" id="cmpTable"></table></div>
+  </div>
+</div>
+
+<script>
+/* ============================ DATA ============================ */
+const TRIP = { chkin:"2026-12-16", chkout:"2026-12-20", adults:6, nights:4 };
+const vrbo = id => `https://www.vrbo.com/${id}?chkin=${TRIP.chkin}&chkout=${TRIP.chkout}&adults=${TRIP.adults}`;
+
+// fireplace: gas | wood | multiple | jotul | none
+const PROPERTIES = [
+  { id:1, name:"Luxury 4BR Chalet", vrboId:"4625680", favOf:"Cat",
+    total:3374, approx:false, nightly:844, br:4, ba:null,
+    beds:{king:2,queen:2,double:0,bunk:0,twinBunk:0,murphy:0}, bedsNote:"2 Queens in the loft",
+    fireplace:"multiple", fireplaceLabel:"2 fireplaces",
+    drive:9, village:9, driveNote:"9 min to resort, village & Straw Corner",
+    amenities:["Hot tub","Sauna","Game room","Shuttle access","2 fireplaces"],
+    pros:["Hot tub & sauna","Game room","Shuttle access to the mountain"], cons:[] },
+
+  { id:2, name:"Topnotch Retreat Condo", vrboId:"2474066", favOf:null, excludeReason:"Relies on bunks/Murphy to sleep 6",
+    total:3511, approx:false, nightly:878, br:3, ba:3,
+    beds:{king:2,queen:0,double:0,bunk:1,twinBunk:0,murphy:0}, bedsNote:"Bunk beds for the kids' room",
+    fireplace:"multiple", fireplaceLabel:"2 fireplaces · firewood not provided",
+    drive:9, village:9, driveNote:"9 min to resort, village & Straw Corner",
+    amenities:["Beautiful décor","Great bed/bath layout","Topnotch resort amenities (paid)"],
+    pros:["Beautiful décor","Excellent bedroom/bathroom layout","Access to Topnotch resort amenities (for a fee)"],
+    cons:["Firewood not provided"] },
+
+  { id:3, name:"Renovated Spacious Home", vrboId:"2287842", favOf:null, excludeReason:"Unavailable",
+    total:2940, approx:false, nightly:735, br:5, ba:5,
+    beds:{king:3,queen:1,double:2,bunk:0,twinBunk:1,murphy:0}, bedsNote:"Plus a twin bunk",
+    fireplace:"wood", fireplaceLabel:"Real wood-burning",
+    drive:10, village:4, driveNote:"10 min to resort · ~4 min to the village (central Stowe — estimate)",
+    amenities:["Real wood-burning fireplace","Central location","5 full baths"],
+    pros:["Great bedroom setup","Lowest cost among the larger homes","Tons of space (5BR/5BA)"], cons:[] },
+
+  { id:4, name:"New Construction Modern Home", vrboId:"3444997", favOf:null, excludeReason:"Relies on bunks/Murphy to sleep 6",
+    total:2596, approx:false, nightly:649, br:3, ba:3.5,
+    beds:{king:2,queen:0,double:0,bunk:2,twinBunk:0,murphy:0}, bedsNote:"2 bunk beds",
+    fireplace:"jotul", fireplaceLabel:"Jøtul",
+    drive:13, village:10, driveNote:"10–15 min to resort · 4 min to Straw Corner shops · ~10 min to village (estimate)",
+    amenities:["Mountain & river views","Decks + fire pit","Modern kitchen & dining"],
+    pros:["Mountain & river views","Great decks + fire pit","Nice kitchen & dining","Best nightly value"],
+    cons:["Bunks needed to sleep 6"] },
+
+  { id:5, name:"High-End Townhouse", vrboId:"2164810", favOf:null,
+    total:2317, approx:true, nightly:529, br:4, ba:3,
+    beds:{king:2,queen:0,double:1,bunk:1,twinBunk:0,murphy:1}, bedsNote:"Double + bunk, plus a Murphy bed",
+    fireplace:"gas", fireplaceLabel:"Gas",
+    drive:8, village:8, driveNote:"8 min to resort, village & Straw Corner",
+    amenities:["Gas fireplace","Hot tub","2-car garage"],
+    pros:["Gas fireplace","Hot tub","2-car garage","Great overall value"], cons:[] },
+
+  { id:6, name:"New Luxury 5BR Townhome w/ Arcade", vrboId:"4360537", favOf:null,
+    total:3909, approx:false, nightly:974, br:5, ba:3.5,
+    beds:{king:3,queen:2,double:2,bunk:0,twinBunk:0,murphy:0}, bedsNote:"",
+    fireplace:"jotul", fireplaceLabel:"Jøtul stove",
+    drive:6, village:6, driveNote:"6 min to resort, village & Straw Corner (closest to resort)",
+    amenities:["Arcade room","Nice décor","Great bed/bath setup"],
+    pros:["Arcade room","Nice décor","Great bedroom & bath setup","Closest drive to resort"],
+    cons:["On the pricier side"] },
+
+  { id:7, name:"5BR Luxury Townhome", vrboId:"4139667", favOf:null,
+    total:3762, approx:false, nightly:940, br:5, ba:3.5,
+    beds:{king:2,queen:2,double:2,bunk:0,twinBunk:0,murphy:0}, bedsNote:"",
+    fireplace:"jotul", fireplaceLabel:"Jøtul stove",
+    drive:7, village:7, driveNote:"7 min to resort, village & Straw Corner",
+    amenities:["More units available (good for a big group)","Plenty of real beds"],
+    pros:["Lots of real beds (no bunks)","More units available nearby for big groups"],
+    cons:[] },
+
+  { id:8, name:"Quintessential Vermont Charm", vrboId:"4742637", favOf:"Matt",
+    total:3062, approx:false, nightly:766, br:4, ba:null,
+    beds:{king:2,queen:2,double:0,bunk:0,twinBunk:0,murphy:0}, bedsNote:"Historic home · 2 King + 2 Queen across 4 BR · 2 ensuite baths · sleeps 8",
+    fireplace:"none", fireplaceLabel:"None",
+    drive:10, village:0, driveNote:"In Stowe Village — walk to shops & restaurants",
+    amenities:["Walkable village location","Nice living room","Sleeps 8 in 4 real beds"],
+    pros:["Walk to shops & restaurants","Charming, cozy living room","Sleeps 8 in 4 real beds (no bunks)"],
+    cons:["No fireplace"] },
+
+  { id:9, name:"5BR Renovated Historic Home (Downtown)", vrboId:"4625678", favOf:null, excludeReason:"Too Expensive",
+    total:6917, approx:false, nightly:1729, br:5, ba:3.5,
+    beds:{king:2,queen:2,double:0,bunk:0,twinBunk:2,murphy:0}, bedsNote:"2 King + 2 Queen + 2 twin bunks across 5 BR",
+    fireplace:"none", fireplaceLabel:"None",
+    drive:15, village:0, driveNote:"15 min to resort — walk to downtown Stowe",
+    amenities:["Hot tub","Game room","Gas grill","Walk to downtown Stowe"],
+    pros:["Hot tub","Game room","Gas grill","Walkable downtown location"],
+    cons:["No fireplace","Priciest option"] },
+
+  { id:10, name:"Stunning Vermont Farmhouse (Town Center)", vrboId:"3931541", favOf:null,
+    total:4000, approx:false, nightly:1000, br:4, ba:2.5,
+    beds:{king:2,queen:2,double:0,bunk:0,twinBunk:0,murphy:0}, bedsNote:"2 King + 2 Queen across 4 BR",
+    fireplace:"none", fireplaceLabel:"None",
+    drive:15, village:0, driveNote:"15 min to resort — walk to Stowe town center",
+    amenities:["Walk to Stowe town center","Classic Vermont farmhouse"],
+    pros:["Walk to Stowe town center","Classic Vermont farmhouse charm","4 real beds (no bunks)"],
+    cons:["No fireplace"] },
+];
+
+/* ============================ SCORING ============================ */
+const realBeds = p => p.beds ? (p.beds.king + p.beds.queen + p.beds.double) : null;
+const needsBunks = p => p.beds ? (p.beds.bunk + p.beds.twinBunk + p.beds.murphy) > 0 && realBeds(p)*2 < 6 : false;
+
+const priceMin = Math.min(...PROPERTIES.map(p=>p.total));
+const priceMax = Math.max(...PROPERTIES.map(p=>p.total));
+const driveMin = Math.min(...PROPERTIES.map(p=>p.drive));
+const driveMax = Math.max(...PROPERTIES.map(p=>p.drive));
+const villageMin = Math.min(...PROPERTIES.map(p=>p.village));
+const villageMax = Math.max(...PROPERTIES.map(p=>p.village));
+const clamp = (n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+
+function axisScores(p){
+  // sleeping fit for 6 adults: reward real-bed capacity, small bonus for #bedrooms
+  let sleep;
+  if(!p.beds){ sleep = 50; }
+  else {
+    const realCap = realBeds(p)*2;            // king/queen/double sleep 2 each
+    const capPart = clamp(realCap/6,0,1)*85;  // 6 real-bed sleeping spots = full
+    const brPart = clamp((p.br??2.5)/5,0,1)*15;
+    sleep = capPart + brPart;
+  }
+  const cost = (priceMax - p.total) / (priceMax - priceMin) * 100;
+  const drive = (driveMax - p.drive) / (driveMax - driveMin) * 100;
+  const village = (villageMax - p.village) / (villageMax - villageMin) * 100;
+  return { sleep, cost, drive, village };
+}
+
+function composite(p, w){
+  const a = axisScores(p);
+  const tot = w.sleep + w.cost + w.drive + w.village || 1;
+  const s = (a.sleep*w.sleep + a.cost*w.cost + a.drive*w.drive + a.village*w.village) / tot;
+  return { score: s, axis: a };
+}
+
+/* ============================ STATE ============================ */
+const DEFAULT_WEIGHTS = { sleep:35, cost:25, drive:20, village:20 };
+const SKEY = "stowe70-state-v1";
+let state = loadState();
+
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SKEY)) || {};
+    // migrate: older saved state had a "fire" weight; drop it and adopt new defaults
+    let savedWeights = s.weights || {};
+    if ("fire" in savedWeights) savedWeights = {};
+    return {
+      weights: {...DEFAULT_WEIGHTS, ...savedWeights},
+      stars: s.stars || {},
+      notes: s.notes || {},
+      compare: s.compare || [],
+      sort: s.sort || "score",
+      filters: { fire:"", beds:0, price:99999, drive:99, village:99, lovedOnly:false, ...(s.filters||{}) },
+    };
+  }catch(e){
+    return { weights:{...DEFAULT_WEIGHTS}, stars:{}, notes:{}, compare:[], sort:"score",
+             filters:{ fire:"", beds:0, price:99999, drive:99, village:99, lovedOnly:false } };
+  }
+}
+const save = () => localStorage.setItem(SKEY, JSON.stringify(state));
+
+/* ============================ RENDER ============================ */
+const WEIGHT_DEFS = [
+  { key:"sleep",   label:"🛏️ Sleeping for 6" },
+  { key:"cost",    label:"💲 Lower cost" },
+  { key:"drive",   label:"⛷️ Close to resort" },
+  { key:"village", label:"🏘️ Close to village" },
+];
+
+function renderWeights(){
+  const host = document.getElementById("weights");
+  host.innerHTML = WEIGHT_DEFS.map(d=>`
+    <div class="wrow">
+      <label for="w_${d.key}">${d.label}<span class="val" id="wv_${d.key}">${state.weights[d.key]}%</span></label>
+      <input type="range" id="w_${d.key}" min="0" max="100" step="5" value="${state.weights[d.key]}">
+    </div>`).join("");
+  WEIGHT_DEFS.forEach(d=>{
+    const el = document.getElementById("w_"+d.key);
+    el.addEventListener("input", ()=>{
+      state.weights[d.key] = +el.value;
+      document.getElementById("wv_"+d.key).textContent = el.value + "%";
+      save(); renderGrid();
+    });
+  });
+}
+
+function bedSummary(p){
+  if(!p.beds) return `<span class="warnote">Not listed yet</span>`;
+  const parts=[];
+  const add=(n,s,pl)=>{ if(n>0) parts.push(`${n} ${n>1?(pl||s+"s"):s}`); };
+  add(p.beds.king,"King"); add(p.beds.queen,"Queen"); add(p.beds.double,"Double");
+  add(p.beds.bunk,"bunk bed"); add(p.beds.twinBunk,"twin bunk"); add(p.beds.murphy,"Murphy bed");
+  let html = parts.join(", ");
+  if(p.bedsNote) html += `<br><span style="color:var(--ink-soft);font-size:.78rem">${p.bedsNote}</span>`;
+  if(needsBunks(p)) html += `<br><span class="warnote">⚠ relies on bunks/Murphy to sleep 6</span>`;
+  return html;
+}
+
+function imgTag(p){
+  // try jpg → jpeg → png → webp, then fall back to placeholder
+  const base = `images/property-${p.id}`;
+  return `<img alt="${p.name}" src="${base}.jpg"
+      data-exts="jpeg,png,webp" data-i="0" data-base="${base}"
+      onerror="imgFallback(this)">`;
+}
+function imgFallback(img){
+  const exts = (img.dataset.exts||"").split(",").filter(Boolean);
+  let i = +img.dataset.i;
+  if(i < exts.length){
+    img.dataset.i = i+1;
+    img.src = `${img.dataset.base}.${exts[i]}`;
+  } else {
+    const ph = document.createElement("div");
+    ph.className = "placeholder";
+    ph.innerHTML = `<div class="big">🏔️</div><small>Add <b>property-${img.dataset.base.split('-').pop()}.jpg</b><br>to the images folder</small>`;
+    img.replaceWith(ph);
+  }
+}
+
+function chipFor(p){
+  const emoji = p.fireplace==="none" ? "🚫" : "🔥";
+  return `<span class="chip fireinfo">${emoji} ${p.fireplaceLabel}</span>`;
+}
+const villageLabel = p => p.village===0 ? "🚶 walkable" : `${p.village} min`;
+
+function getFiltered(){
+  const f = state.filters;
+  let list = PROPERTIES.filter(p=>{
+    if(f.fire && p.fireplace!==f.fire) return false;
+    if(f.beds && (realBeds(p)??0) < f.beds) return false;
+    if(p.total > f.price) return false;
+    if(p.drive > f.drive) return false;
+    if(p.village > f.village) return false;
+    return true;
+  });
+  return list;
+}
+
+function renderGrid(){
+  // score everything, then split off the ruled-out properties so they don't rank with the rest
+  const scored   = PROPERTIES.map(p=>({ p, ...composite(p, state.weights) }));
+  const excluded = scored.filter(s => s.p.excludeReason);
+  const inPlay   = scored.filter(s => !s.p.excludeReason);
+  const bestId   = inPlay.slice().sort((a,b)=>b.score-a.score)[0]?.p.id;
+
+  let view = inPlay.filter(s => getFiltered().some(p=>p.id===s.p.id));
+
+  const sorters = {
+    // favorites pinned first, then by weighted fit score
+    score:      (a,b)=> ((b.p.favOf?1:0)-(a.p.favOf?1:0)) || (b.score-a.score),
+    priceLow:   (a,b)=> a.p.total-b.p.total,
+    priceHigh:  (a,b)=> b.p.total-a.p.total,
+    driveLow:   (a,b)=> a.p.drive-b.p.drive,
+    villageLow: (a,b)=> a.p.village-b.p.village,
+    bedsHigh:   (a,b)=> (realBeds(b.p)??-1)-(realBeds(a.p)??-1),
+  };
+  view.sort(sorters[state.sort] || sorters.score);
+
+  const grid = document.getElementById("grid");
+  const loved  = view.filter(s=>state.stars[s.p.id]);
+  const others = view.filter(s=>!state.stars[s.p.id]);
+
+  document.getElementById("count").textContent = state.filters.lovedOnly
+    ? `Showing ${loved.length} loved`
+    : `Showing ${view.length} of ${inPlay.length} options · ${excluded.length} ruled out`;
+
+  const sectionHead = txt => `<div class="section-head"><span class="badge">${txt}</span><span class="line"></span></div>`;
+
+  const cardHTML = ({p,score,axis})=>{
+    const starOn = state.stars[p.id];
+    const inCmp = state.compare.includes(p.id);
+    const noteVal = (state.notes[p.id]||"").replace(/</g,"&lt;");
+    const rb = realBeds(p);
+    return `
+    <div class="card ${p.favOf?'is-fav-pick':''} ${starOn?'is-loved':''} ${p.excludeReason?'is-excluded':''}">
+      <div class="photo">
+        ${imgTag(p)}
+        <div class="badges">
+          ${(!p.excludeReason && p.id===bestId)?`<span class="ribbon best">🏆 Best Fit</span>`:''}
+          ${p.favOf?`<span class="ribbon fav">⭐ ${p.favOf}'s Fav</span>`:''}
+        </div>
+        <div class="rank">Listing #${p.id}</div>
+        ${p.excludeReason?`<div class="excl-overlay"><span>${p.excludeReason}</span></div>`:''}
+      </div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <div class="price">
+          <span class="total">$${p.total.toLocaleString()}</span>
+          <span class="night">total · $${p.nightly.toLocaleString()}/night</span>
+          ${p.approx?'<span class="approx">(approx.)</span>':''}
+        </div>
+
+        <div class="fit">
+          <div class="fitbar"><i style="width:${score.toFixed(0)}%"></i></div>
+          <div><div class="num">${score.toFixed(0)}</div><div class="lbl">fit</div></div>
+        </div>
+
+        <div class="specs">
+          <div class="s"><span class="k">Layout</span><span>${p.br?`${p.br} BR`:'BR n/a'}${p.ba?` · ${p.ba} BA`:''}</span></div>
+          <div class="s"><span class="k">Real beds</span><span>${rb??'—'}${rb!=null?` (sleeps ${rb*2})`:''}</span></div>
+          <div class="s"><span class="k">⛷️ Resort</span><span>${p.drive} min</span></div>
+          <div class="s"><span class="k">🏘️ Village</span><span>${villageLabel(p)}</span></div>
+          <div class="s"><span class="k">Fire</span><span>${chipFor(p)}</span></div>
+        </div>
+        <div class="beds"><b>Beds:</b> ${bedSummary(p)}</div>
+        <div style="font-size:.8rem;color:var(--ink-soft)">📍 ${p.driveNote}</div>
+
+        <div class="chips">${p.amenities.map(a=>`<span class="chip multiple" style="background:#eef3ef;color:#3d5a4c;border-color:#d6e3da">${a}</span>`).join("")}</div>
+
+        <div class="proscons">
+          ${p.pros.length?`<span class="p"><b>Pros:</b></span><ul>${p.pros.map(x=>`<li class="p">${x}</li>`).join("")}</ul>`:''}
+          ${p.cons.length?`<span class="c"><b>Heads up:</b></span><ul>${p.cons.map(x=>`<li class="c">${x}</li>`).join("")}</ul>`:''}
+        </div>
+
+        <div class="scorebreak">
+          <span>🛏️ <b>${axis.sleep.toFixed(0)}</b></span>
+          <span>💲 <b>${axis.cost.toFixed(0)}</b></span>
+          <span>⛷️ <b>${axis.drive.toFixed(0)}</b></span>
+          <span>🏘️ <b>${axis.village.toFixed(0)}</b></span>
+        </div>
+
+        <textarea class="note" placeholder="Add a family note…" data-id="${p.id}">${noteVal}</textarea>
+
+        <div class="actions">
+          <button class="star ${starOn?'on':''}" data-star="${p.id}">${starOn?'⭐ Loved it':'☆ Love it'}</button>
+          <label class="cmp"><input type="checkbox" data-cmp="${p.id}" ${inCmp?'checked':''}> Compare</label>
+          <a class="view" href="${vrbo(p.vrboId)}" target="_blank" rel="noopener">View on VRBO ↗</a>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const excludedSection = excluded.length
+    ? sectionHead(`🚫 Unavailable / bad fit (${excluded.length})`) + excluded.map(cardHTML).join("")
+    : "";
+
+  if(state.filters.lovedOnly){
+    grid.innerHTML = loved.length
+      ? loved.map(cardHTML).join("")
+      : `<div class="panel" style="grid-column:1/-1;text-align:center">
+          No <b>loved</b> rentals yet — tap <b>☆ Love it</b> on the ones your family likes.
+          <a href="#" onclick="toggleLovedOnly(false);return false">Show all</a></div>`;
+  } else {
+    let out = "";
+    if(view.length===0){
+      out = `<div class="panel" style="grid-column:1/-1;text-align:center">
+        No available rentals match these filters. <a href="#" onclick="resetFilters();return false">Clear filters</a></div>`;
+    } else if(loved.length){
+      out = sectionHead(`❤️ Loved (${loved.length})`) + loved.map(cardHTML).join("") +
+            sectionHead(`Other rentals (${others.length})`) + others.map(cardHTML).join("");
+    } else {
+      out = others.map(cardHTML).join("");
+    }
+    grid.innerHTML = out + excludedSection;
+  }
+
+  // wire card events
+  grid.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.star; state.stars[id]=!state.stars[id]; if(!state.stars[id]) delete state.stars[id];
+    save(); renderGrid();
+  });
+  grid.querySelectorAll("[data-cmp]").forEach(c=>c.onchange=()=>{
+    const id=+c.dataset.cmp;
+    if(c.checked){
+      if(state.compare.length>=3){ c.checked=false; alert("Pick up to 3 to compare."); return; }
+      if(!state.compare.includes(id)) state.compare.push(id);
+    } else {
+      state.compare = state.compare.filter(x=>x!==id);
+    }
+    save(); renderCmpBar();
+  });
+  grid.querySelectorAll("textarea.note").forEach(t=>t.oninput=()=>{
+    const id=+t.dataset.id; state.notes[id]=t.value; if(!t.value) delete state.notes[id]; save();
+  });
+}
+
+/* ============================ COMPARE ============================ */
+function renderCmpBar(){
+  const bar = document.getElementById("cmpbar");
+  const names = state.compare.map(id=>PROPERTIES.find(p=>p.id===id).name);
+  bar.classList.toggle("show", state.compare.length>0);
+  document.getElementById("cmpNames").innerHTML =
+    names.length? names.map(n=>`<b>${n}</b>`).join(" · ") : "<b>none yet</b>";
+}
+
+function openCompare(){
+  if(state.compare.length<2){ alert("Pick at least 2 rentals to compare."); return; }
+  const picks = state.compare.map(id=>PROPERTIES.find(p=>p.id===id));
+  const rows = [
+    ["Total (4 nights)", p=>`$${p.total.toLocaleString()}${p.approx?' approx':''}`, p=>p.total, "min"],
+    ["Per night", p=>`$${p.nightly.toLocaleString()}`, p=>p.nightly, "min"],
+    ["Bedrooms", p=>p.br?`${p.br} BR`:'—', p=>p.br??-1, "max"],
+    ["Bathrooms", p=>p.ba?`${p.ba} BA`:'—', p=>p.ba??-1, "max"],
+    ["Real beds", p=>{const r=realBeds(p);return r!=null?`${r} (sleeps ${r*2})`:'—';}, p=>realBeds(p)??-1, "max"],
+    ["Bed details", p=>bedSummary(p), null, null],
+    ["Fireplace", p=>chipFor(p), null, null],
+    ["Drive to resort", p=>`${p.drive} min`, p=>p.drive, "min"],
+    ["To Stowe Village", p=>villageLabel(p), p=>p.village, "min"],
+    ["Highlights", p=>p.amenities.join(", "), null, null],
+    ["Heads up", p=>p.cons.length?p.cons.join("; "):'—', null, null],
+    ["Listing", p=>`<a href="${vrbo(p.vrboId)}" target="_blank" rel="noopener">Open on VRBO ↗</a>`, null, null],
+  ];
+  let html = `<thead><tr><th>Spec</th>${picks.map(p=>`<th>${p.name}${p.favOf?' ⭐':''}</th>`).join("")}</tr></thead><tbody>`;
+  for(const [label, fmt, val, dir] of rows){
+    let winners = new Set();
+    if(val && dir){
+      const vals = picks.map(val);
+      const best = dir==="min"? Math.min(...vals) : Math.max(...vals);
+      picks.forEach((p,i)=>{ if(vals[i]===best && best>-1) winners.add(i); });
+    }
+    html += `<tr><th>${label}</th>${picks.map((p,i)=>
+      `<td class="${winners.has(i)?'win':''}">${fmt(p)}</td>`).join("")}</tr>`;
+  }
+  html += `</tbody>`;
+  document.getElementById("cmpTable").innerHTML = html;
+  document.getElementById("cmpModal").classList.add("show");
+}
+
+/* ============================ CONTROLS ============================ */
+function syncControls(){
+  document.getElementById("sortBy").value = state.sort;
+  document.getElementById("fFire").value = state.filters.fire;
+  document.getElementById("fBeds").value = state.filters.beds;
+  document.getElementById("fPrice").value = state.filters.price;
+  document.getElementById("fDrive").value = state.filters.drive;
+  document.getElementById("fVillage").value = state.filters.village;
+  const lo = document.getElementById("lovedOnly");
+  lo.setAttribute("aria-pressed", state.filters.lovedOnly ? "true" : "false");
+  lo.textContent = state.filters.lovedOnly ? "❤️ Loved only · on" : "❤️ Loved only";
+}
+function resetFilters(){
+  state.filters = { fire:"", beds:0, price:99999, drive:99, village:99, lovedOnly:false };
+  state.sort = "score"; save(); syncControls(); renderGrid();
+}
+function toggleLovedOnly(v){
+  state.filters.lovedOnly = (v===undefined) ? !state.filters.lovedOnly : v;
+  save(); syncControls(); renderGrid();
+}
+
+function wireControls(){
+  document.getElementById("sortBy").onchange = e=>{ state.sort=e.target.value; save(); renderGrid(); };
+  document.getElementById("fFire").onchange  = e=>{ state.filters.fire=e.target.value; save(); renderGrid(); };
+  document.getElementById("fBeds").onchange  = e=>{ state.filters.beds=+e.target.value; save(); renderGrid(); };
+  document.getElementById("fPrice").onchange = e=>{ state.filters.price=+e.target.value; save(); renderGrid(); };
+  document.getElementById("fDrive").onchange = e=>{ state.filters.drive=+e.target.value; save(); renderGrid(); };
+  document.getElementById("fVillage").onchange = e=>{ state.filters.village=+e.target.value; save(); renderGrid(); };
+  document.getElementById("lovedOnly").onclick = ()=> toggleLovedOnly();
+  document.getElementById("resetWeights").onclick = ()=>{
+    state.weights={...DEFAULT_WEIGHTS}; save(); renderWeights(); renderGrid();
+  };
+  document.getElementById("openCompare").onclick = openCompare;
+  document.getElementById("clearCompare").onclick = ()=>{
+    state.compare=[]; save(); renderCmpBar(); renderGrid();
+  };
+  document.getElementById("closeCompare").onclick = ()=>document.getElementById("cmpModal").classList.remove("show");
+  document.getElementById("cmpModal").onclick = e=>{ if(e.target.id==="cmpModal") e.currentTarget.classList.remove("show"); };
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.getElementById("cmpModal").classList.remove("show"); });
+}
+
+/* ============================ SNOW ============================ */
+function makeSnow(){
+  const host = document.getElementById("snow");
+  const flakes = ["❄","❅","❆","•"];
+  for(let i=0;i<42;i++){
+    const f=document.createElement("div");
+    f.className="flake";
+    f.textContent=flakes[i%flakes.length];
+    f.style.left=Math.random()*100+"vw";
+    f.style.fontSize=(Math.random()*14+8)+"px";
+    f.style.opacity=(Math.random()*.6+.3).toFixed(2);
+    const dur=Math.random()*8+7;
+    f.style.animationDuration=dur+"s";
+    f.style.animationDelay=(-Math.random()*dur)+"s";
+    host.appendChild(f);
+  }
+}
+
+/* ============================ INIT ============================ */
+document.getElementById("propCount").textContent = PROPERTIES.length;
+renderWeights();
+wireControls();
+syncControls();
+renderCmpBar();
+renderGrid();
+makeSnow();
+</script>
+</body>
+</html>
